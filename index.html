@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tepon Mediakeittiö – Podcastit</title>
+  <style>
+    :root {
+      --bg: #eef1f4;
+      --surface: #ffffff;
+      --surface-soft: #f7f8fa;
+      --text: #18202a;
+      --muted: #5f6b7a;
+      --border: #d9dee5;
+      --dark: #0d1117;
+      --dark-2: #161b22;
+      --dark-3: #222936;
+      --accent: #b7bf2a;
+      --accent-dark: #98a11f;
+      --accent-soft: #eef2be;
+      --active: #e9f0ff;
+      --active-border: #8eb6ff;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      --shadow-strong: 0 14px 34px rgba(0,0,0,0.16);
+      --radius: 16px;
+      --player-height: 150px;
+      --cover-size: 420px;
+      --cover-size-tablet: 320px;
+      --cover-size-mobile: 260px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(180deg, #f3f5f7 0%, #edf1f4 100%);
+      color: var(--text);
+      padding-bottom: calc(var(--player-height) + 24px);
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--dark-2) 100%);
+      color: white;
+      padding: 18px 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+
+    .brand-block {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 0 0 6px 0;
+    }
+
+    .brand-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-subtitle {
+      color: rgba(255,255,255,0.86);
+      font-size: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #111;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .page {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(183,191,42,0.14), rgba(13,17,23,0.04));
+      border: 1px solid rgba(183,191,42,0.25);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.4rem;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      padding: 16px;
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px - var(--player-height));
+      overflow: auto;
+    }
+
+    .search-box {
+      margin-bottom: 14px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      background: var(--surface-soft);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 4px rgba(183,191,42,0.18);
+      background: white;
+    }
+
+    .episode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .episode {
+      background: white;
+      border: 1px solid #e8ecf1;
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .episode:hover {
+      transform: translateY(-1px);
+      border-color: rgba(183,191,42,0.75);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      background: #fcfdf7;
+    }
+
+    .episode.active {
+      background: var(--active);
+      border-color: var(--active-border);
+      box-shadow: 0 6px 18px rgba(80, 120, 220, 0.10);
+    }
+
+    .episode-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 5px;
+    }
+
+    .episode-description {
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.98rem;
+    }
+
+    .content {
+      padding: 24px;
+      background: white;
+      min-height: 500px;
+    }
+
+    .detail-inner {
+  opacity: 1;
+  transform: translateY(0);
+  display: flex;
+  flex-direction: column;
+    }
+
+    .detail-inner.animate-in {
+      animation: detailFadeSlide 0.38s ease;
+    }
+
+    @keyframes detailFadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .now-playing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-soft);
+  color: #394100;
+  border: 1px solid rgba(183,191,42,0.45);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 700;
+  margin: 0 auto 14px auto;
+  font-size: 0.95rem;
+    }
+
+    .episode-heading {
+  margin: 0 0 12px 0;
+  font-size: 2.35rem;
+  line-height: 1.15;
+  color: #122033;
+  text-align: center;
+    }
+
+    .cover-wrap {
+      margin: 18px 0 20px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .cover-card {
+      width: min(100%, var(--cover-size));
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .cover {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 28px;
+      display: block;
+      background: #e6ebf0;
+      box-shadow: var(--shadow-strong);
+      transition: transform 0.28s ease, box-shadow 0.28s ease, filter 0.28s ease;
+    }
+
+    .cover:hover {
+      transform: scale(1.025);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.20);
+      filter: saturate(1.04);
+    }
+
+    .episode-text {
+      max-width: 850px;
+      color: #2a3441;
+      line-height: 1.7;
+      font-size: 1.08rem;
+      margin: 0 auto 14px auto;
+      text-align: center;
+    }
+
+    .detail-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: background 0.2s ease, transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--dark);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--dark-3);
+      transform: translateY(-1px);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #111;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .footer-note {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: center;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      padding: 12px 4px;
+    }
+
+    .sticky-player {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 999;
+      background: rgba(13, 17, 23, 0.97);
+      color: white;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.25);
+    }
+
+    .sticky-player-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      min-height: var(--player-height);
+      padding: 14px 20px;
+      display: grid;
+      grid-template-columns: 290px 1fr 130px;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .player-episode {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .player-cover {
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: #2a3340;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+    }
+
+    .player-meta {
+      min-width: 0;
+    }
+
+    .player-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .player-subtitle {
+      color: rgba(255,255,255,0.72);
+      font-size: 0.88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-center {
+      min-width: 0;
+    }
+
+    .player-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .player-btn {
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      min-width: 46px;
+      min-height: 46px;
+    }
+
+    .player-btn-main {
+      background: var(--accent);
+      color: #111;
+      min-width: 58px;
+      min-height: 58px;
+      font-size: 1.1rem;
+      box-shadow: 0 8px 18px rgba(183,191,42,0.25);
+    }
+
+    .player-btn-main:hover {
+      background: var(--accent-dark);
+    }
+
+    .player-progress-wrap {
+      width: 100%;
+    }
+
+    .player-progress-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 52px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .time-label {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.75);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar {
+      position: relative;
+      height: 8px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .progress-handle {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 16px;
+      height: 16px;
+      background: white;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+      pointer-events: none;
+    }
+
+    .player-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.72);
+      font-size: 0.9rem;
+      text-align: right;
+    }
+
+    .player-status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(183,191,42,0.65);
+    }
+
+    .hidden-audio {
+      display: none;
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 320px 1fr;
+      }
+
+      .episode-heading {
+        font-size: 2rem;
+      }
+
+      .sticky-player-inner {
+        grid-template-columns: 240px 1fr 100px;
+      }
+    }
+
+    @media (max-width: 920px) {
+      :root {
+        --player-height: 200px;
+      }
+
+      .page {
+        padding: 14px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+
+      .content {
+        padding: 18px;
+      }
+
+      .episode-heading {
+        font-size: 1.75rem;
+      }
+
+      .cover-card {
+        width: min(100%, var(--cover-size-tablet));
+      }
+
+      .cover {
+        border-radius: 24px;
+      }
+
+      .topbar {
+        padding: 14px 16px;
+      }
+
+      .topbar-inner {
+        align-items: flex-start;
+      }
+
+      .logo {
+        width: 56px;
+        height: 56px;
+      }
+
+      .brand-title {
+        font-size: 1.45rem;
+      }
+
+      .brand-subtitle {
+        font-size: 0.95rem;
+      }
+
+      .hero h2 {
+        font-size: 1.2rem;
+      }
+
+      .sticky-player-inner {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        align-items: stretch;
+      }
+
+      .player-right {
+        display: none;
+      }
+
+      .player-controls {
+        margin-bottom: 12px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      :root {
+        --player-height: 220px;
+      }
+
+      .brand-title {
+        font-size: 1.28rem;
+      }
+
+      .episode-title {
+        font-size: 1rem;
+      }
+
+      .episode-description,
+      .episode-text {
+        font-size: 0.97rem;
+      }
+
+      .episode-heading {
+        font-size: 1.5rem;
+      }
+
+      .cover-card {
+        width: min(100%, var(--cover-size-mobile));
+      }
+
+      .cover {
+        border-radius: 20px;
+      }
+
+      .detail-actions {
+        flex-direction: column;
+      }
+
+      .detail-actions button {
+        width: 100%;
+      }
+
+      .player-cover {
+        width: 54px;
+        height: 54px;
+      }
+
+      .player-progress-row {
+        grid-template-columns: 46px 1fr 46px;
+        gap: 8px;
+      }
+
+      .time-label {
+        font-size: 0.76rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img src="logo.png" alt="Tepon Mediakeittiö logo" class="logo">
+      <div class="brand-block">
+        <h1 class="brand-title">Tepon Mediakeittiö</h1>
+        <div class="brand-subrow">
+          <div class="brand-subtitle">Podcastit, videot ja oppimisen herkut</div>
+          <span class="badge">Podcast</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page">
+    <section class="hero panel">
+      <h2>Johdatus tietotekniikkaan – podcastit</h2>
+      <p>
+        Kuuntele jaksot helposti selaimessa. Sisältö tukee opiskelua ja tarjoaa
+        napakoita, ymmärrettäviä näkökulmia tietotekniikan perusaiheisiin.
+      </p>
+    </section>
+
+    <div class="layout">
+      <aside class="sidebar panel">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Hae jaksoa...">
+        </div>
+        <div class="episode-list" id="episodeList"></div>
+      </aside>
+
+      <main class="content panel" id="episodeDetail">
+        <p>Valitse jakso listasta.</p>
+      </main>
+    </div>
+  </div>
+
+  <div class="sticky-player">
+    <div class="sticky-player-inner">
+      <div class="player-episode">
+        <img id="playerCover" class="player-cover" src="" alt="Jakson kuva">
+        <div class="player-meta">
+          <div id="playerTitle" class="player-title">Valitse jakso</div>
+          <div id="playerSubtitle" class="player-subtitle">Tepon Mediakeittiö</div>
+        </div>
+      </div>
+
+      <div class="player-center">
+        <div class="player-controls">
+          <button id="playerPrevBtn" class="player-btn btn-primary" title="Edellinen">⟵</button>
+          <button id="playerPlayBtn" class="player-btn player-btn-main" title="Toista tai pysäytä">▶</button>
+          <button id="playerNextBtn" class="player-btn btn-primary" title="Seuraava">⟶</button>
+        </div>
+
+        <div class="player-progress-wrap">
+          <div class="player-progress-row">
+            <div id="currentTime" class="time-label">0:00</div>
+            <div id="progressBar" class="progress-bar">
+              <div id="progressFill" class="progress-fill"></div>
+              <div id="progressHandle" class="progress-handle"></div>
+            </div>
+            <div id="durationTime" class="time-label">0:00</div>
+          </div>
+        </div>
+
+        <audio id="globalAudioPlayer" class="hidden-audio" preload="metadata">
+          <source id="globalAudioSource" src="" type="audio/mpeg">
+          Selaimesi ei tue audioelementtiä.
+        </audio>
+      </div>
+
+      <div class="player-right">
+        <div class="player-status-dot"></div>
+        <div id="playerStatusText">Valmis</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const basePath = "https://centriafi.sharepoint.com/sites/teponmediakeittio/Media/PodPlayer/";
+
+    const episodes = [
+      {
+        title: "Savitauluista tekoälyyn ja tulevaisuuteen",
+        fileName: "1_savitaulu",
+        description: "Tietotekniikan kehityksen pitkä kaari.",
+        longDescription: "Jakso käsittelee tietotekniikan kehitystä varhaisista ratkaisuista tekoälyn aikaan."
+      },
+      {
+        title: "Miksi tietokone tökkii ja miten se korjataan",
+        fileName: "2_tietokone",
+        description: "Yleisimmät syyt hitauteen.",
+        longDescription: "Jakso käy läpi tavallisimpia syitä hitauteen sekä keinoja ongelmien ratkaisemiseksi."
+      },
+      {
+        title: "Käyttöjärjestelmä on tietokoneen ydin",
+        fileName: "3_kayttis",
+        description: "Mikä käyttöjärjestelmä oikeastaan on.",
+        longDescription: "Jakso avaa käyttöjärjestelmän roolia tietokoneen toiminnassa."
+      },
+      {
+        title: "Koodauksen logiikka ja tekoäly apuna",
+        fileName: "4_koodaus",
+        description: "Ohjelmoinnin ajattelua käytännössä.",
+        longDescription: "Jakso käsittelee ohjelmoinnin logiikkaa ja tekoälyn mahdollisuuksia oppimisen tukena."
+      },
+      {
+        title: "Internet ei ole pilvessä vaan meren alla",
+        fileName: "5_internet",
+        description: "Verkon fyysinen todellisuus.",
+        longDescription: "Jakso tarkastelee internetin fyysistä infrastruktuuria, yhteyksiä ja kaapeleita."
+      },
+      {
+        title: "Datan matka verkkokortista pilveen",
+        fileName: "6_data",
+        description: "Miten data liikkuu verkossa.",
+        longDescription: "Jakso selittää datan siirtymistä laitteelta verkon kautta palveluihin."
+      },
+      {
+        title: "CIA ja tietoturva",
+        fileName: "7_cia",
+        description: "Tietoturvan perusperiaatteet.",
+        longDescription: "Jakso käsittelee luottamuksellisuuden, eheyden ja saatavuuden merkitystä tietoturvassa."
+      },
+      {
+        title: "Tekoäly",
+        fileName: "8_tekoaly",
+        description: "AI perusteet.",
+        longDescription: "Jakso avaa tekoälyn perusideaa, käyttöä ja merkitystä nykypäivän työssä ja opiskelussa."
+      }
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const listEl = document.getElementById("episodeList");
+    const detailEl = document.getElementById("episodeDetail");
+
+    const globalAudioPlayer = document.getElementById("globalAudioPlayer");
+    const globalAudioSource = document.getElementById("globalAudioSource");
+
+    const playerCover = document.getElementById("playerCover");
+    const playerTitle = document.getElementById("playerTitle");
+    const playerSubtitle = document.getElementById("playerSubtitle");
+    const playerPrevBtn = document.getElementById("playerPrevBtn");
+    const playerPlayBtn = document.getElementById("playerPlayBtn");
+    const playerNextBtn = document.getElementById("playerNextBtn");
+    const playerStatusText = document.getElementById("playerStatusText");
+
+    const currentTimeEl = document.getElementById("currentTime");
+    const durationTimeEl = document.getElementById("durationTime");
+    const progressBar = document.getElementById("progressBar");
+    const progressFill = document.getElementById("progressFill");
+    const progressHandle = document.getElementById("progressHandle");
+
+    let filteredEpisodes = [...episodes];
+    let currentEpisodeIndex = -1;
+
+    function getAudioUrl(fileName) {
+      return basePath + fileName + ".mp3";
+    }
+
+    function getImageUrl(fileName) {
+      return basePath + "pics/" + fileName + ".jpg";
+    }
+
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, "0")}`;
+    }
+
+    function renderList() {
+      listEl.innerHTML = "";
+
+      if (filteredEpisodes.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">Hakusanalla ei löytynyt jaksoja.</div>';
+        return;
+      }
+
+      filteredEpisodes.forEach((ep) => {
+        const originalIndex = episodes.findIndex(item => item.fileName === ep.fileName);
+
+        const div = document.createElement("div");
+        div.className = "episode" + (originalIndex === currentEpisodeIndex ? " active" : "");
+        div.innerHTML = `
+          <div class="episode-title">${ep.title}</div>
+          <div class="episode-description">${ep.description}</div>
+        `;
+        div.onclick = () => selectEpisode(originalIndex, true);
+        listEl.appendChild(div);
+      });
+    }
+
+    function renderDetail(index) {
+      const ep = episodes[index];
+      const imageUrl = getImageUrl(ep.fileName);
+
+      const prevDisabled = index === 0 ? "disabled" : "";
+      const nextDisabled = index === episodes.length - 1 ? "disabled" : "";
+
+      detailEl.innerHTML = `
+        <div class="detail-inner animate-in">
+          <div class="now-playing">🎧 Nyt toistetaan</div>
+          <h2 class="episode-heading">${ep.title}</h2>
+
+          <div class="cover-wrap">
+            <div class="cover-card">
+              <img
+                class="cover"
+                src="${imageUrl}"
+                alt="${ep.title}"
+                onerror="this.onerror=null; this.src='logo.png';"
+              >
+            </div>
+          </div>
+
+          <div class="episode-text">${ep.longDescription}</div>
+
+          <div class="detail-actions">
+            <button id="detailPrevBtn" class="btn-primary" ${prevDisabled}>⟵ Edellinen</button>
+            <button id="detailPlayBtn" class="btn-accent">Toista / pysäytä</button>
+            <button id="detailNextBtn" class="btn-primary" ${nextDisabled}>Seuraava ⟶</button>
+          </div>
+
+          <div class="footer-note">
+            Tepon Mediakeittiö • Johdatus tietotekniikkaan
+          </div>
+        </div>
+      `;
+
+      document.getElementById("detailPrevBtn").onclick = () => {
+        if (currentEpisodeIndex > 0) {
+          selectEpisode(currentEpisodeIndex - 1, true);
+        }
+      };
+
+      document.getElementById("detailNextBtn").onclick = () => {
+        if (currentEpisodeIndex < episodes.length - 1) {
+          selectEpisode(currentEpisodeIndex + 1, true);
+        }
+      };
+
+      document.getElementById("detailPlayBtn").onclick = () => {
+        togglePlayPause();
+      };
+    }
+
+    function updateStickyPlayer(index) {
+      const ep = episodes[index];
+      const audioUrl = getAudioUrl(ep.fileName);
+      const imageUrl = getImageUrl(ep.fileName);
+
+      playerTitle.textContent = ep.title;
+      playerSubtitle.textContent = ep.description;
+      playerCover.src = imageUrl;
+      playerCover.alt = ep.title;
+      playerCover.onerror = () => {
+        playerCover.onerror = null;
+        playerCover.src = "logo.png";
+      };
+
+      if (globalAudioPlayer.dataset.currentFile !== ep.fileName) {
+        globalAudioSource.src = audioUrl;
+        globalAudioPlayer.load();
+        globalAudioPlayer.dataset.currentFile = ep.fileName;
+        currentTimeEl.textContent = "0:00";
+        durationTimeEl.textContent = "0:00";
+        updateProgressUI(0, 0);
+      }
+
+      updatePlayerButtons();
+      updatePlayButtonLabel();
+      updateStatusText();
+    }
+
+    function updatePlayerButtons() {
+      playerPrevBtn.disabled = currentEpisodeIndex <= 0;
+      playerNextBtn.disabled = currentEpisodeIndex >= episodes.length - 1;
+    }
+
+    function updatePlayButtonLabel() {
+      playerPlayBtn.textContent = globalAudioPlayer.paused ? "▶" : "⏸";
+    }
+
+    function updateStatusText() {
+      if (currentEpisodeIndex < 0) {
+        playerStatusText.textContent = "Valmis";
+        return;
+      }
+      playerStatusText.textContent = globalAudioPlayer.paused ? "Tauolla" : "Toistetaan";
+    }
+
+    function updateProgressUI(current, duration) {
+      const percent = duration > 0 ? (current / duration) * 100 : 0;
+      progressFill.style.width = `${percent}%`;
+      progressHandle.style.left = `${percent}%`;
+      currentTimeEl.textContent = formatTime(current);
+      durationTimeEl.textContent = formatTime(duration);
+    }
+
+    function togglePlayPause() {
+      if (!globalAudioSource.src) return;
+
+      if (globalAudioPlayer.paused) {
+        globalAudioPlayer.play();
+      } else {
+        globalAudioPlayer.pause();
+      }
+    }
+
+    function selectEpisode(index, autoplay = false) {
+      currentEpisodeIndex = index;
+      renderDetail(index);
+      updateStickyPlayer(index);
+      renderList();
+
+      if (autoplay) {
+        globalAudioPlayer.play();
+      }
+
+      if (window.innerWidth < 920) {
+        detailEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function applySearch() {
+      const term = searchInput.value.trim().toLowerCase();
+
+      filteredEpisodes = episodes.filter(ep =>
+        ep.title.toLowerCase().includes(term) ||
+        ep.description.toLowerCase().includes(term) ||
+        ep.longDescription.toLowerCase().includes(term)
+      );
+
+      renderList();
+    }
+
+    function seekAudio(event) {
+      const rect = progressBar.getBoundingClientRect();
+      const clickX = event.clientX - rect.left;
+      const ratio = Math.max(0, Math.min(1, clickX / rect.width));
+
+      if (Number.isFinite(globalAudioPlayer.duration) && globalAudioPlayer.duration > 0) {
+        globalAudioPlayer.currentTime = ratio * globalAudioPlayer.duration;
+      }
+    }
+
+    searchInput.addEventListener("input", applySearch);
+
+    playerPrevBtn.addEventListener("click", () => {
+      if (currentEpisodeIndex > 0) {
+        selectEpisode(currentEpisodeIndex - 1, true);
+      }
+    });
+
+    playerNextBtn.addEventListener("click", () => {
+      if (currentEpisodeIndex < episodes.length - 1) {
+        selectEpisode(currentEpisodeIndex + 1, true);
+      }
+    });
+
+    playerPlayBtn.addEventListener("click", togglePlayPause);
+    progressBar.addEventListener("click", seekAudio);
+
+    globalAudioPlayer.addEventListener("loadedmetadata", () => {
+      updateProgressUI(globalAudioPlayer.currentTime || 0, globalAudioPlayer.duration || 0);
+    });
+
+    globalAudioPlayer.addEventListener("timeupdate", () => {
+      updateProgressUI(globalAudioPlayer.currentTime || 0, globalAudioPlayer.duration || 0);
+    });
+
+    globalAudioPlayer.addEventListener("play", () => {
+      updatePlayButtonLabel();
+      updateStatusText();
+    });
+
+    globalAudioPlayer.addEventListener("pause", () => {
+      updatePlayButtonLabel();
+      updateStatusText();
+    });
+
+    globalAudioPlayer.addEventListener("ended", () => {
+      if (currentEpisodeIndex < episodes.length - 1) {
+        selectEpisode(currentEpisodeIndex + 1, true);
+      } else {
+        updatePlayButtonLabel();
+        updateStatusText();
+      }
+    });
+
+    renderList();
+    selectEpisode(0, false);
+  </script>
+</body>
+</html>
